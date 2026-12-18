@@ -15,5 +15,4 @@ resources:
 
 images:
   - name: ghcr.io/rimaszaitoon/mlops-lab-2
-    newTag: 9e8061eef7e5303d91a1d27d73510ba00504c12a
-
+    newTag: bad-image-tag
