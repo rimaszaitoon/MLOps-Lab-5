@@ -1,0 +1,38 @@
+name: GitOps Image Bump
+
+on:
+  repository_dispatch:
+    types: [image-published]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Lab 5
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          token: ${{ secrets.GITOPS_TOKEN }}
+
+      - name: Update deployed image tag
+        env:
+          IMAGE_TAG: ${{ github.event.client_payload.image_tag }}
+        run: |
+          if [ -z "$IMAGE_TAG" ]; then
+            echo "Image tag is missing"
+            exit 1
+          fi
+
+          sed -i -E "s#^(\s*newTag:).*#\1 ${IMAGE_TAG}#" deploy/base/kustomization.yaml
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add deploy/base/kustomization.yaml
+          git commit -m "deploy: update churn-api image to ${IMAGE_TAG}"
+          git push
+
